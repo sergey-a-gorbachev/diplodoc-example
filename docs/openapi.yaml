@@ -1,0 +1,430 @@
+openapi: 3.0.1
+info:
+  title: zenden/cloud/auth/authentication/v1/authentication_service.proto
+  version: version not set
+servers:
+  - url: /
+tags:
+  - name: AuthenticationService
+paths:
+  /auth/authentication/v1/authentications/{id}:verify:
+    post:
+      tags:
+        - AuthenticationService
+      summary: |-
+        Подтвердить аутентификацию вводом OTP (если процесс аутентификации в статусе "OTP_SENT")
+        Required scope: authentication.user
+      operationId: AuthenticationService_Verify
+      parameters:
+        - name: id
+          in: path
+          description: UUID процесса аутентификации
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationServiceVerifyBody'
+        required: true
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/googlelongrunningOperation'
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/rpcStatus'
+      x-codegen-request-body-name: body
+  /auth/authentication/v1/authentications:authenticate:
+    post:
+      tags:
+        - AuthenticationService
+      operationId: AuthenticationService_Authenticate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/v1AuthenticateRequest'
+        required: true
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/googlelongrunningOperation'
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/rpcStatus'
+      x-codegen-request-body-name: body
+  /auth/authentication/v1/authentications:stream:
+    post:
+      tags:
+        - AuthenticationService
+      summary: |-
+        Единый bidirectional streaming метод
+        Required scope: authentication.user
+      operationId: AuthenticationService_StreamAuthenticate
+      requestBody:
+        description: ' (streaming inputs)'
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/v1StreamAuthenticateRequest'
+        required: true
+      responses:
+        "200":
+          description: A successful response.(streaming responses)
+          content:
+            application/json:
+              schema:
+                title: Stream result of googlelongrunningOperation
+                type: object
+                properties:
+                  result:
+                    $ref: '#/components/schemas/googlelongrunningOperation'
+                  error:
+                    $ref: '#/components/schemas/rpcStatus'
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/rpcStatus'
+      x-codegen-request-body-name: body
+components:
+  schemas:
+    AuthenticationServiceVerifyBody:
+      title: Проверка OTP
+      type: object
+      properties:
+        otp:
+          title: OTP
+          type: string
+    PhoneNumberShortCode:
+      type: object
+      properties:
+        regionCode:
+          type: string
+          description: |-
+            Required. The BCP-47 region code of the location where calls to this
+            short code can be made, such as "US" and "BB".
+
+            Reference(s):
+             - http://www.unicode.org/reports/tr35/#unicode_region_subtag
+        number:
+          type: string
+          description: |-
+            Required. The short code digits, without a leading plus ('+') or country
+            calling code, e.g. "611".
+      description: |-
+        An object representing a short code, which is a phone number that is
+        typically much shorter than regular phone numbers and can be used to
+        address messages in MMS and SMS systems, as well as for abbreviated dialing
+        (e.g. "Text 611 to see how many minutes you have remaining on your plan.").
+
+        Short codes are restricted to a region and are not internationally
+        dialable, which means the same short code can exist in different regions,
+        with different usage and pricing, even if those regions share the same
+        country calling code (e.g. US and CA).
+    googlelongrunningOperation:
+      type: object
+      properties:
+        name:
+          type: string
+          description: |-
+            The server-assigned name, which is only unique within the same service that
+            originally returns it. If you use the default HTTP mapping, the
+            `name` should be a resource name ending with `operations/{unique_id}`.
+        metadata:
+          $ref: '#/components/schemas/protobufAny'
+        done:
+          type: boolean
+          description: |-
+            If the value is `false`, it means the operation is still in progress.
+            If `true`, the operation is completed, and either `error` or `response` is
+            available.
+        error:
+          $ref: '#/components/schemas/rpcStatus'
+        response:
+          $ref: '#/components/schemas/protobufAny'
+      description: |-
+        This resource represents a long-running operation that is the result of a
+        network API call.
+    protobufAny:
+      type: object
+      properties:
+        '@type':
+          type: string
+          description: |-
+            A URL/resource name that uniquely identifies the type of the serialized
+            protocol buffer message. This string must contain at least
+            one "/" character. The last segment of the URL's path must represent
+            the fully qualified name of the type (as in
+            `path/google.protobuf.Duration`). The name should be in a canonical form
+            (e.g., leading "." is not accepted).
+
+            In practice, teams usually precompile into the binary all types that they
+            expect it to use in the context of Any. However, for URLs which use the
+            scheme `http`, `https`, or no scheme, one can optionally set up a type
+            server that maps type URLs to message definitions as follows:
+
+            * If no scheme is provided, `https` is assumed.
+            * An HTTP GET on the URL must yield a [google.protobuf.Type][]
+              value in binary format, or produce an error.
+            * Applications are allowed to cache lookup results based on the
+              URL, or have them precompiled into a binary to avoid any
+              lookup. Therefore, binary compatibility needs to be preserved
+              on changes to types. (Use versioned type names to manage
+              breaking changes.)
+
+            Note: this functionality is not currently available in the official
+            protobuf release, and it is not used for type URLs beginning with
+            type.googleapis.com. As of May 2023, there are no widely used type server
+            implementations and no plans to implement one.
+
+            Schemes other than `http`, `https` (or the empty scheme) might be
+            used with implementation specific semantics.
+      additionalProperties:
+        type: object
+      description: |-
+        `Any` contains an arbitrary serialized protocol buffer message along with a
+        URL that describes the type of the serialized message.
+
+        Protobuf library provides support to pack/unpack Any values in the form
+        of utility functions or additional generated methods of the Any type.
+
+        Example 1: Pack and unpack a message in C++.
+
+            Foo foo = ...;
+            Any any;
+            any.PackFrom(foo);
+            ...
+            if (any.UnpackTo(&foo)) {
+              ...
+            }
+
+        Example 2: Pack and unpack a message in Java.
+
+            Foo foo = ...;
+            Any any = Any.pack(foo);
+            ...
+            if (any.is(Foo.class)) {
+              foo = any.unpack(Foo.class);
+            }
+            // or ...
+            if (any.isSameTypeAs(Foo.getDefaultInstance())) {
+              foo = any.unpack(Foo.getDefaultInstance());
+            }
+
+         Example 3: Pack and unpack a message in Python.
+
+            foo = Foo(...)
+            any = Any()
+            any.Pack(foo)
+            ...
+            if any.Is(Foo.DESCRIPTOR):
+              any.Unpack(foo)
+              ...
+
+         Example 4: Pack and unpack a message in Go
+
+             foo := &pb.Foo{...}
+             any, err := anypb.New(foo)
+             if err != nil {
+               ...
+             }
+             ...
+             foo := &pb.Foo{}
+             if err := any.UnmarshalTo(foo); err != nil {
+               ...
+             }
+
+        The pack methods provided by protobuf library will by default use
+        'type.googleapis.com/full.type.name' as the type URL and the unpack
+        methods only use the fully qualified type name after the last '/'
+        in the type URL, for example "foo.bar.com/x/y.z" will yield type
+        name "y.z".
+
+        JSON
+        ====
+        The JSON representation of an `Any` value uses the regular
+        representation of the deserialized, embedded message, with an
+        additional field `@type` which contains the type URL. Example:
+
+            package google.profile;
+            message Person {
+              string first_name = 1;
+              string last_name = 2;
+            }
+
+            {
+              "@type": "type.googleapis.com/google.profile.Person",
+              "firstName": <string>,
+              "lastName": <string>
+            }
+
+        If the embedded message type is well-known and has a custom JSON
+        representation, that representation will be embedded adding a field
+        `value` which holds the custom JSON in addition to the `@type`
+        field. Example (for message [google.protobuf.Duration][]):
+
+            {
+              "@type": "type.googleapis.com/google.protobuf.Duration",
+              "value": "1.212s"
+            }
+    rpcStatus:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: |-
+            The status code, which should be an enum value of
+            [google.rpc.Code][google.rpc.Code].
+          format: int32
+        message:
+          type: string
+          description: |-
+            A developer-facing error message, which should be in English. Any
+            user-facing error message should be localized and sent in the
+            [google.rpc.Status.details][google.rpc.Status.details] field, or localized
+            by the client.
+        details:
+          type: array
+          description: |-
+            A list of messages that carry the error details.  There is a common set of
+            message types for APIs to use.
+          items:
+            $ref: '#/components/schemas/protobufAny'
+      description: |-
+        The `Status` type defines a logical error model that is suitable for
+        different programming environments, including REST APIs and RPC APIs. It is
+        used by [gRPC](https://github.com/grpc). Each `Status` message contains
+        three pieces of data: error code, error message, and error details.
+
+        You can find out more about this error model and how to work with it in the
+        [API Design Guide](https://cloud.google.com/apis/design/errors).
+    typePhoneNumber:
+      type: object
+      properties:
+        e164Number:
+          type: string
+          description: |-
+            The phone number, represented as a leading plus sign ('+'), followed by a
+            phone number that uses a relaxed ITU E.164 format consisting of the
+            country calling code (1 to 3 digits) and the subscriber number, with no
+            additional spaces or formatting, e.g.:
+             - correct: "+15552220123"
+             - incorrect: "+1 (555) 222-01234 x123".
+
+            The ITU E.164 format limits the latter to 12 digits, but in practice not
+            all countries respect that, so we relax that restriction here.
+            National-only numbers are not allowed.
+
+            References:
+             - https://www.itu.int/rec/T-REC-E.164-201011-I
+             - https://en.wikipedia.org/wiki/E.164.
+             - https://en.wikipedia.org/wiki/List_of_country_calling_codes
+        shortCode:
+          $ref: '#/components/schemas/PhoneNumberShortCode'
+        extension:
+          type: string
+          description: |-
+            The phone number's extension. The extension is not standardized in ITU
+            recommendations, except for being defined as a series of numbers with a
+            maximum length of 40 digits. Other than digits, some other dialing
+            characters such as ',' (indicating a wait) or '#' may be stored here.
+
+            Note that no regions currently use extensions with short codes, so this
+            field is normally only set in conjunction with an E.164 number. It is held
+            separately from the E.164 number to allow for short code extensions in the
+            future.
+      description: |-
+        An object representing a phone number, suitable as an API wire format.
+
+        This representation:
+
+         - should not be used for locale-specific formatting of a phone number, such
+           as "+1 (650) 253-0000 ext. 123"
+
+         - is not designed for efficient storage
+         - may not be suitable for dialing - specialized libraries (see references)
+           should be used to parse the number for that purpose
+
+        To do something meaningful with this number, such as format it for various
+        use-cases, convert it to an `i18n.phonenumbers.PhoneNumber` object first.
+
+        For instance, in Java this would be:
+
+           com.google.type.PhoneNumber wireProto =
+               com.google.type.PhoneNumber.newBuilder().build();
+           com.google.i18n.phonenumbers.Phonenumber.PhoneNumber phoneNumber =
+               PhoneNumberUtil.getInstance().parse(wireProto.getE164Number(), "ZZ");
+           if (!wireProto.getExtension().isEmpty()) {
+             phoneNumber.setExtension(wireProto.getExtension());
+           }
+
+         Reference(s):
+          - https://github.com/google/libphonenumber
+    v1AuthenticateRequest:
+      required:
+        - channelId
+        - clientIp
+        - identity
+      type: object
+      properties:
+        identity:
+          $ref: '#/components/schemas/v1Identity'
+        channelId:
+          title: UUID соединения (часть идентификатора БП)
+          type: string
+        clientIp:
+          title: IP адрес исходного клиента
+          type: string
+        sourceType:
+          title: Источник
+          type: string
+          description: web / mobile / retail
+        sourceId:
+          title: Источник
+          type: string
+          description: zenden.ru|zenden_mobile|corp|uuid
+    v1Identity:
+      title: Способ идентификации пользователя
+      type: object
+      properties:
+        phone:
+          $ref: '#/components/schemas/typePhoneNumber'
+        email:
+          title: E-mail
+          type: string
+    v1StreamAuthenticateRequest:
+      type: object
+      properties:
+        authenticateRequest:
+          $ref: '#/components/schemas/v1AuthenticateRequest'
+        verifyRequest:
+          $ref: '#/components/schemas/v1VerifyRequest'
+    v1VerifyRequest:
+      title: Проверка OTP
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          title: UUID процесса аутентификации
+          type: string
+        otp:
+          title: OTP
+          type: string
+x-original-swagger-version: "2.0"

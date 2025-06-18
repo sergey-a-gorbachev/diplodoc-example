@@ -7,6 +7,13 @@ items:
     href: page.md
   - name: Другая страница
     href: anotherpage.md
+  - name: openapi
+    include:
+      path: openapi
+      includers:
+        - name: openapi
+          input: openapi.yaml
+      mode: link
   - name: Подраздел
     include:
       path: sub-section/toc.yaml
