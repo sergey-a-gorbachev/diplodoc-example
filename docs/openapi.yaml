@@ -4467,67 +4467,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Status'
-  ? /catalog/property/v1/property_values/{property_value.entity_id}/{property_value.property_id}/{property_value.project_id}/{property_value.channel_id}
-    :   patch:
-          tags:
-            - PropertyValueService
-          description: Обновление значения
-          operationId: PropertyValueService_UpdatePropertyValue
-          parameters:
-            - name: property_value.entity_id
-              in: path
-              required: true
-              schema:
-                type: string
-            - name: property_value.property_id
-              in: path
-              required: true
-              schema:
-                type: string
-            - name: property_value.project_id
-              in: path
-              required: true
-              schema:
-                type: string
-            - name: property_value.channel_id
-              in: path
-              required: true
-              schema:
-                type: string
-            - name: updateMask
-              in: query
-              description: Список полей для частичного изменения, по умолчанию будут изменены все поля
-              schema:
-                type: string
-                format: field-mask
-            - name: allowMissing
-              in: query
-              description: В случае если запись не найдена она будет создана (update_mask в таком случае игнорируется)
-              schema:
-                type: boolean
-          requestBody:
-            content:
-              application/json:
-                schema:
-                  $ref: '#/components/schemas/PropertyValue'
-            required: true
-          responses:
-            "200":
-              description: OK
-              content:
-                application/json:
-                  schema:
-                    $ref: '#/components/schemas/PropertyValue'
-            default:
-              description: Default error response
-              content:
-                application/json:
-                  schema:
-                    $ref: '#/components/schemas/Status'
   /catalog/property/v1/property_values:batchCreate:
     post:
-      tags:
-        - PropertyValueService
       description: Создание списка значений
       operationId: PropertyValueService_BatchCreatePropertyValues
       requestBody:
@@ -13183,8 +13124,6 @@ tags:
     description: Сервис справочников
   - name: StockService
     description: Сервис остатков
-  - name: StoreService
-    description: Сервис складов
   - name: StoreService
     description: Сервис складов
   - name: TypeService
